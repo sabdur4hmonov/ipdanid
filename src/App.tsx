@@ -1,3 +1,4 @@
+import { baseLocale } from "./uzbek-script";
 import { simpleText } from "./simple-flow-i18n";
 import { CraftStudio } from "./CraftStudio";
 import { PhotoActions } from "./PhotoActions";
@@ -206,11 +207,11 @@ function Preview({
 export default function App() {
   const [locale, setLocale] = useState<Locale>(() => {
     const stored = localStorage.getItem("iprasm.locale");
-    return stored && ["uz", "ru", "en"].includes(stored)
+    return stored && ["uz", "uz-Cyrl", "ru", "en"].includes(stored)
       ? (stored as Locale)
       : "uz";
   });
-  const t = translate(["uz", "ru", "en"].includes(locale) ? locale : "uz");
+  const t = translate(["uz", "uz-Cyrl", "ru", "en"].includes(locale) ? locale : "uz");
   const [moreOpen, setMoreOpen] = useState(false);
   const simple = (key: Parameters<typeof simpleText>[1]) =>
     simpleText(locale, key);
@@ -382,7 +383,7 @@ export default function App() {
     steps = instruction ? flatten(instruction) : [],
     active = steps[current - 1];
   const matchingVoices = voices.filter((v) =>
-    v.lang.toLowerCase().startsWith(locale === "uz" ? "uz" : locale),
+    v.lang.toLowerCase().startsWith(baseLocale(locale)),
   );
   const chosenVoice = matchingVoices[voiceIndex] ?? matchingVoices[0];
   const [analysis, setAnalysis] = useState<ReturnType<
@@ -400,7 +401,7 @@ export default function App() {
     if (view !== "assemble" || !active || !chosenVoice || !voiceEnabled) return;
     const text = `${t("pdfStep")} ${spokenPin(locale, current)}. ${spokenPin(locale, active.from)} ${t("from")}, ${spokenPin(locale, active.to)} ${t("to")}.${active.segmentStart ? " " + t(active.segment === 0 ? "startKnot" : "colorChange") : ""}`;
     if (chosenVoice.native) {
-      void nativeGuideSpeech(text, chosenVoice, locale, speechRate).catch(
+      void nativeGuideSpeech(text, chosenVoice, baseLocale(locale), speechRate).catch(
         () => {
           setVoiceEnabled(false);
           setError(t("noVoice"));
@@ -508,7 +509,7 @@ export default function App() {
   useEffect(() => {
     speak();
     return stopSpeech;
-  }, [current, voiceEnabled, chosenVoice, locale, speechRate, selected, view]);
+  }, [current, voiceEnabled, chosenVoice, baseLocale(locale), speechRate, selected, view]);
   useEffect(() => {
     if (!playing) return;
     const timer = setInterval(() => {
@@ -1249,6 +1250,7 @@ export default function App() {
               onChange={(e) => setLocale(e.target.value as Locale)}
             >
               <option value="uz">O‘zbekcha</option>
+              <option value="uz-Cyrl">Ўзбекча</option>
               <option value="ru">Русский</option>
               <option value="en">English</option>
             </select>

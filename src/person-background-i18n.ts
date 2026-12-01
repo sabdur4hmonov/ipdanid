@@ -1,3 +1,4 @@
+import { baseLocale, scriptText } from "./uzbek-script";
 import type { Locale } from "./core/types";
 const en = {
   cleanupUnavailable:
@@ -138,4 +139,4 @@ const ru: typeof en = {
     "Оставьте всех людей внутри кадра. Приоритет одного лица и подгонка по лицу отключены для группы.",
 };
 export const backgroundText = (locale: Locale, key: keyof typeof en) =>
-  ({ en, uz, ru })[locale][key];
+  scriptText(({ en, uz, ru })[baseLocale(locale)][key], locale);

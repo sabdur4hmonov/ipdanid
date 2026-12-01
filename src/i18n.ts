@@ -1,3 +1,4 @@
+import { baseLocale, scriptText } from "./uzbek-script";
 import type { Locale } from "./core/types";
 const uz = {
   samplingTitle: "Hisoblashdan oldin yuz detallarini tekshiring",
@@ -1027,7 +1028,7 @@ const ru: Record<Key, string> = {
     "Проекты изменены в другой вкладке. Сохраните JSON текущего проекта, затем перезагрузите библиотеку.",
 };
 export const translate = (locale: Locale) => (key: Key) =>
-  ({ uz, en, ru })[locale][key];
+  scriptText(({ uz, en, ru })[baseLocale(locale)][key], locale);
 export function spokenPin(locale: Locale, pin: number): string {
   if (locale !== "uz") return String(pin);
   const ones = [

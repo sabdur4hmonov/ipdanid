@@ -1,6 +1,7 @@
+import { baseLocale, scriptText } from "./uzbek-script";
 import type { Locale } from "./core/types";
 // Domain/Worker messages remain stable for diagnostics; visible recovery text follows the chosen locale.
-const messages: [RegExp, Record<Locale, string>][] = [
+const messages: [RegExp, Record<Exclude<Locale, "uz-Cyrl">, string>][] = [
   [
     /\[(?:[^\]]*,)?target(?:,|\])/i,
     {
@@ -163,12 +164,12 @@ const messages: [RegExp, Record<Locale, string>][] = [
   ],
 ];
 export function customerError(message: string, locale: Locale): string {
-  return (
-    messages.find(([pattern]) => pattern.test(message))?.[1][locale] ??
+  return scriptText(
+    messages.find(([pattern]) => pattern.test(message))?.[1][baseLocale(locale)] ??
     {
       uz: "Amal bajarilmadi. Qayta urinib ko‘ring; loyihangizni JSON zaxira orqali saqlang.",
       ru: "Не удалось выполнить действие. Повторите попытку и сохраните JSON-копию проекта.",
       en: "The action could not be completed. Retry and preserve your project with a JSON backup.",
-    }[locale]
+    }[baseLocale(locale)], locale
   );
 }

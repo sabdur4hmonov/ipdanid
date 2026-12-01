@@ -7,6 +7,7 @@ import {
   createHash,
 } from "node:crypto";
 import { readFileSync } from "node:fs";
+import type { OrderCommerce } from "../src/business-types";
 import type { Instruction, Progress } from "../src/core/types";
 
 export class DomainError extends Error {
@@ -57,6 +58,7 @@ export class Store {
         "utf8",
       ),
     );
+    this.db.exec("CREATE TABLE IF NOT EXISTS order_commerce(order_id TEXT PRIMARY KEY REFERENCES orders(id),data TEXT NOT NULL)");
     this.migrateJobs();
     this.tx(() => {
       if (
@@ -368,6 +370,7 @@ export class Store {
     items: { productId: string; quantity: number }[],
     address: { name: string; city: string; street: string },
     key: string,
+    commerce?: OrderCommerce,
   ) {
     if (
       typeof key !== "string" ||
@@ -439,6 +442,10 @@ export class Store {
         total += product.price_minor * item.quantity;
         lines.push({ product, quantity: item.quantity });
       }
+      if (commerce) {
+        if (!Number.isSafeInteger(commerce.feeMinor) || commerce.feeMinor < 0 || commerce.feeMinor > 100000000) throw new DomainError("Invalid delivery fee");
+        total += commerce.feeMinor;
+      }
       const id = randomUUID();
       this.db
         .prepare("INSERT INTO orders VALUES(?,?,?,?,?,?,?,?)")
@@ -466,6 +473,7 @@ export class Store {
             l.product.credits,
           );
       }
+      if (commerce) this.db.prepare("INSERT INTO order_commerce VALUES(?,?)").run(id,JSON.stringify(commerce));
       this.audit(user, "order.create", id);
       return this.order(user, id);
     });

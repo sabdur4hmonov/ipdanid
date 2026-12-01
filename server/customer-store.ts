@@ -1,3 +1,4 @@
+import { BusinessStore } from "./business-store";
 import {
   scryptSync,
   randomBytes,
@@ -259,6 +260,7 @@ export class CustomerStore extends Store {
       status: String(o.status),
       total_minor: Number(o.total_minor),
       address: JSON.parse(String(o.address)),
+      commerce: (() => { const row=this.db.prepare("SELECT data FROM order_commerce WHERE order_id=?").get(o.id);return row ? JSON.parse(String(row.data)) : null; })(),
       items: this.db
         .prepare(
           "SELECT l.*,p.name FROM order_lines l JOIN products p ON p.id=l.product_id WHERE order_id=?",
@@ -272,7 +274,7 @@ export class CustomerStore extends Store {
   override createOrder(
     user: string,
     items: { productId: string; quantity: number }[],
-    address: { name: string; city: string; street: string },
+    address: { name: string; city: string; street: string; phone?: string; deliveryMethod?: string },
     key: string,
   ) {
     if (
@@ -284,6 +286,15 @@ export class CustomerStore extends Store {
       )
     )
       throw new DomainError("Invalid order");
+    if (address.deliveryMethod !== undefined) {
+      if (!["courier","pickup"].includes(address.deliveryMethod) || typeof address.phone !== "string" || !/^\+?[\d ()-]{7,40}$/.test(address.phone)) throw new DomainError("Invalid delivery details");
+      const config=new BusinessStore(this).settings();
+      if (address.deliveryMethod === "courier" && !config.deliveryEnabled) throw new DomainError("Delivery unavailable",409);
+      return super.createOrder(user, items, address, key, {
+        method:address.deliveryMethod as "courier"|"pickup",feeMinor:address.deliveryMethod === "courier" ? config.deliveryFeeMinor : 0,
+        sellerName:config.sellerName,sellerPhone:config.sellerPhone,paymentDetails:config.paymentDetails,pickupAddress:config.pickupAddress,settingsRevision:config.revision,
+      });
+    }
     return super.createOrder(user, items, address, key);
   }
   requestReturn(user: string, id: string) {

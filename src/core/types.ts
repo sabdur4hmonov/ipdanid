@@ -1,5 +1,5 @@
 export type Shape = "circle" | "rectangle" | "heart";
-export type Locale = "uz" | "ru" | "en";
+export type Locale = "uz" | "uz-Cyrl" | "ru" | "en";
 export interface RegionBox {
   left: number;
   top: number;
