@@ -1,3 +1,5 @@
+All work for this project happens only in D:\Coding projects\ipdan face yasaydigan app. No worktrees, clones or copies outside it; temporary dirs go under tmp/ or output/ inside the repo.
+
 # Agent instructions
 
 Current state and Exact next step are in `AGENT/PROGRESS.md`; historical progress and logs through 2026-11-13 are preserved in `AGENT/archive/`. Read the current progress first; consult archived detail only when needed. Frozen owner handoffs, previews, private data, templates, sequences and saved progress remain protected. Q4 apply/verification is explicitly authorized; software checks do not establish physical portrait quality.

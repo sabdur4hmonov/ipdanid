@@ -2,6 +2,8 @@
 
 History through 2026-11-13: AGENT/archive/. Current implementation log: AGENT/LOG.md.
 
+2026-12-01 consolidation: external artifacts are in the local Git-excluded archive. The product-completion branch was published at 5a80209. Its external worktree remains in place because it contains protected tmp/data.
+
 ## P2 first board — software verified (2026-11-18)
 
 Base 7f98070. P2 adds the private LAN QR launcher (4950, loopback API4951), a new sandbox copy made with the same seed recipe as Q4, protected generation with classic-reference/4, and HTTP-safe UUID/SHA-256/Ed25519 operations. The player has an opt-in phone controls panel and a side-by-side comparison of the current step and final physical render. Measured thread 0.05–0.50 mm is revisioned metadata with Admin/player warnings outside 0.09–0.15 mm. No solver calibration. Three 4 × A3 packs use the official 240 pins per shape.
